@@ -1,7 +1,6 @@
 package frc.robot.commands;
 
 import java.util.Set;
-import java.util.function.IntPredicate;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathConstraints;
@@ -22,17 +21,8 @@ public final class DriveToTag {
             new PathConstraints(0.2, 0.2, Math.PI, Math.PI);
     private DriveToTag() {}
 
-    // hasFreshTag checks whether either camera recently saw the supplied tag ID.
-    public static Command create(
-            CommandSwerveDrivetrain drivetrain,
-            int targetTagId,
-            IntPredicate hasFreshTag) {
-        // Check vision when the command starts.
+    public static Command create(CommandSwerveDrivetrain drivetrain, int targetTagId) {
         return Commands.defer(() -> {
-            if (!hasFreshTag.test(targetTagId)) {
-                return Commands.none();
-            }
-
             // Use the same field layout as AimAtTag.
             var tagPose = VisionConstants.aprilTagLayout.getTagPose(targetTagId);
             if (tagPose.isEmpty()) {
@@ -48,7 +38,7 @@ public final class DriveToTag {
             var parkingToTag = tagPose2d.getTranslation().minus(parkingPosition);
             Pose2d goal = new Pose2d(parkingPosition, parkingToTag.getAngle());
 
-            // Keep driving to this goal if the tag leaves the camera's view.
+            // AutoBuilder tracks this field goal using the drivetrain's estimated pose.
             return AutoBuilder.pathfindToPose(goal, CONSTRAINTS, 0.0);
         }, Set.of(drivetrain)).withName("DriveToTag" + targetTagId);
     }
