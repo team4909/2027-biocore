@@ -102,14 +102,14 @@ public class TunerConstants {
     private static final Voltage kSteerFrictionVoltage = Volts.of(0.2);
     private static final Voltage kDriveFrictionVoltage = Volts.of(0.2);
 
-    private static final boolean IS_SPEED_D_BOT =
+    private static final boolean IS_RED =
         RobotController.getSerialNumber().equals("030A827B");
-    private static final boolean IS_SPEED_DIER_BOT =
+    private static final boolean IS_BLUE =
         RobotController.getSerialNumber().equals("032243C9");
 
-    private static final CANBus kCANBus = IS_SPEED_D_BOT
+    private static final CANBus kCANBus = IS_RED
         ? new CANBus("CANivore2", "./logs/example.hoot")
-        : IS_SPEED_DIER_BOT
+        : IS_BLUE
             ? new CANBus("", "./logs/example.hoot")
             : new CANBus("");
 
@@ -147,7 +147,7 @@ public class TunerConstants {
     private static final int kFrontLeftSteerMotorId = 44;
     private static final int kFrontLeftEncoderId = 4;
     private static final Angle kFrontLeftEncoderOffset = Rotations.of(
-        IS_SPEED_DIER_BOT ? -0.438232421875 : IS_SPEED_D_BOT ? 0.43603515625 : 0
+        IS_BLUE ? -0.438232421875 : IS_RED ? 0.43603515625 : 0
     );
 
     private static final boolean kFrontLeftSteerMotorInverted = false;
@@ -157,11 +157,11 @@ public class TunerConstants {
     private static final Distance kFrontLeftYPos = Inches.of(10.25);
 
     // Front Right
-    private static final int kFrontRightDriveMotorId = IS_SPEED_DIER_BOT ? 3 : 1;
-    private static final int kFrontRightSteerMotorId = IS_SPEED_DIER_BOT ? 33 : 11;
-    private static final int kFrontRightEncoderId = IS_SPEED_DIER_BOT ? 3 : 1;
+    private static final int kFrontRightDriveMotorId = IS_BLUE ? 3 : 1;
+    private static final int kFrontRightSteerMotorId = IS_BLUE ? 33 : 11;
+    private static final int kFrontRightEncoderId = IS_BLUE ? 3 : 1;
     private static final Angle kFrontRightEncoderOffset = Rotations.of(
-        IS_SPEED_DIER_BOT ? 0.154541015625 : IS_SPEED_D_BOT ? -0.023681640625 : 0
+        IS_BLUE ? 0.154541015625 : IS_RED ? -0.023681640625 : 0
     );
 
     private static final boolean kFrontRightSteerMotorInverted = false;
@@ -171,11 +171,11 @@ public class TunerConstants {
     private static final Distance kFrontRightYPos = Inches.of(-10.25);
 
     // Back Left
-    private static final int kBackLeftDriveMotorId = IS_SPEED_DIER_BOT ? 1 : 3;
-    private static final int kBackLeftSteerMotorId = IS_SPEED_DIER_BOT ? 11 : 33;
-    private static final int kBackLeftEncoderId = IS_SPEED_DIER_BOT ? 1 : 3;
+    private static final int kBackLeftDriveMotorId = IS_BLUE ? 1 : 3;
+    private static final int kBackLeftSteerMotorId = IS_BLUE ? 11 : 33;
+    private static final int kBackLeftEncoderId = IS_BLUE ? 1 : 3;
     private static final Angle kBackLeftEncoderOffset = Rotations.of(
-        IS_SPEED_DIER_BOT ? -0.059814453125 : IS_SPEED_D_BOT ? 0.189697265625 : 0
+        IS_BLUE ? -0.059814453125 : IS_RED ? 0.189697265625 : 0
     );
 
     private static final boolean kBackLeftSteerMotorInverted = false;
@@ -188,7 +188,7 @@ public class TunerConstants {
     private static final int kBackRightSteerMotorId = 22;
     private static final int kBackRightEncoderId = 2;
     private static final Angle kBackRightEncoderOffset = Rotations.of(
-        IS_SPEED_DIER_BOT ? -0.3662109375 : IS_SPEED_D_BOT ? 0.48046875 : 0
+        IS_BLUE ? -0.3662109375 : IS_RED ? 0.48046875 : 0
     );
 
     private static final boolean kBackRightSteerMotorInverted = false;
