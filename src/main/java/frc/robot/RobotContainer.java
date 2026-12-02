@@ -103,31 +103,28 @@ public class RobotContainer {
         //Autonomous
         SmartDashboard.putNumber("Auto/HeadingDeg", 0.0);
         SmartDashboard.putNumber("Auto/RequestedOmega", 0.0);
-        //--Walter--//
+
         //Depends on where you are on the field,
         //for autos.
-        //--Walter--//
         mirrorChooser.setDefaultOption("Don't Mirror (Blue)", false);
         mirrorChooser.addOption("Mirror Path (Red)", true);
         SmartDashboard.putData("Manual Mirror Override", mirrorChooser);
-        //--Walter--//
+
         //Configures pathPlanner with the drivetrains
         //pose, resetPose, and getRobotRelativeSpeeds methods
-        //--Walter--//
         configureAutoBuilder();
-        //--Walter--//
+
         //builds the autoChooser
-        //--Walter--//
         autoChooser = AutoBuilder.buildAutoChooser();
         
         SmartDashboard.putData("Auto Mode", autoChooser);
                 SmartDashboard.putNumber("Auto/HeadingDeg",drivetrain.getState().Pose.getRotation().getDegrees());
         
-        //Connects controller's buttons //--Walter--//
+        //Connects controller's buttons 
         configureBindings();
     }
     
-    //Ran for simulations, creates fake cameras //--Walter--//
+    //Ran for simulations, creates fake cameras 
     private VisionIO createCameraIO(String name, Transform3d robotToCamera) {
         if (RobotBase.isSimulation()) {
             //creates a new VisionIOPhotonVisionSim object and returns it
@@ -168,10 +165,9 @@ public class RobotContainer {
         drivetrain.setControl(pathPlannerDrive.withSpeeds(speeds));
 
     }
-    //--Walter--//
+
     // configures the buttons for the controller
     //so the controller can use the buttons and do stuff.
-    //--Walter--//
     private void configureBindings() {
         drivetrain.setDefaultCommand(
             drivetrain.applyRequest(() ->
