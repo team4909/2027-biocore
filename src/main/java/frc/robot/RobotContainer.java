@@ -119,11 +119,11 @@ public class RobotContainer {
         SmartDashboard.putData("Auto Mode", autoChooser);
                 SmartDashboard.putNumber("Auto/HeadingDeg",drivetrain.getState().Pose.getRotation().getDegrees());
         
-        //Connects controller's buttons //--Walter--//
+        //Connects controller's buttons 
         configureBindings();
     }
     
-    //Ran for simulations, creates fake cameras //--Walter--//
+    //Ran for simulations, creates fake cameras 
     private VisionIO createCameraIO(String name, Transform3d robotToCamera) {
         if (RobotBase.isSimulation()) {
             //creates a new VisionIOPhotonVisionSim object and returns it
