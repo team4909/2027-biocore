@@ -27,6 +27,7 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import frc.robot.commands.AimAtTag;
+import frc.robot.commands.DriveToTag;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.vision.Vision;
@@ -110,13 +111,14 @@ public class RobotContainer {
         mirrorChooser.addOption("Mirror Path (Red)", true);
         SmartDashboard.putData("Manual Mirror Override", mirrorChooser);
 
+
         //Configures pathPlanner with the drivetrains
         //pose, resetPose, and getRobotRelativeSpeeds methods
         configureAutoBuilder();
 
         //builds the autoChooser
         autoChooser = AutoBuilder.buildAutoChooser();
-        
+
         SmartDashboard.putData("Auto Mode", autoChooser);
                 SmartDashboard.putNumber("Auto/HeadingDeg",drivetrain.getState().Pose.getRotation().getDegrees());
         
@@ -196,6 +198,8 @@ public class RobotContainer {
         // Reset heading
         joystick.back().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         
+        joystick.povRight().whileTrue(DriveToTag.create(drivetrain, 29));
+
         joystick.povDown().whileTrue(
             new AimAtTag(
                 drivetrain, 
