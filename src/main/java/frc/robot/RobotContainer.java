@@ -71,7 +71,7 @@ public class RobotContainer {
     //Make the DT
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final SwerveRequest.ApplyRobotSpeeds pathPlannerDrive =
-            new SwerveRequest.ApplyRobotSpeeds(); 
+            new SwerveRequest.ApplyRobotSpeeds().withDriveRequestType(DriveRequestType.Velocity); 
             
     private final Vision vision = new Vision(
         drivetrain::addVisionMeasurement,
