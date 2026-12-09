@@ -25,15 +25,15 @@ public final class DriveToTag extends Command {
     private static final double MIN_SPEED_SETTING_MPS = 0.1;
     private static final double MAX_SPEED_SETTING_MPS = 1.5;
     private static final double MAX_ACCEL_MPS2 = 1.0;
-    private static final double STOP_SPEED_MPS = 0.03;
-    private static final double POSITION_TOLERANCE_METERS = 0.05; // how far away it can be from goal before its considered arrived
+    private static final double STOP_SPEED_MPS = 0.06;
+    private static final double POSITION_TOLERANCE_METERS = 0.1; // how far away it can be from goal before its considered arrived
     private static final double HEADING_TOLERANCE_RAD = Math.toRadians(3.0); // how far away it can face before its considered the right heading
     private static final double CROSS_TRACK_KP = 1.0; // How strongly the robot steers sidaways back toward the line
     private static final double ALONG_TRACK_KP = 2.0;
     private static final double HEADING_KP = 4.0; // Controls how strongly toward the final heading
     private static final double MAX_TURN_RATE_RAD_PER_SEC = Math.toRadians(45.0);
     private static final double MAX_TURN_ACCEL_RAD_PER_SEC2 = Math.toRadians(90.0);
-    private static final double STOP_TURN_RATE_RAD_PER_SEC = Math.toRadians(5.0);
+    private static final double STOP_TURN_RATE_RAD_PER_SEC = Math.toRadians(3.0);
 
     private final CommandSwerveDrivetrain drivetrain;
     private final int targetTagId;
