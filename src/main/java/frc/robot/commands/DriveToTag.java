@@ -10,6 +10,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.vision.VisionConstants;
@@ -19,21 +20,27 @@ public final class DriveToTag extends Command {
     //MPS is meters per second
     private static final double STANDOFF_METERS = 1.0;
     private static final double MAX_SPEED_MPS = 0.2; // capped at 20 cm per second
-    private static final double MAX_ACCEL_MPS2 = 0.2; //how quicklu the along line speed changes
+    private static final double MAX_ACCEL_MPS2 = 0.2;
+    private static final double STOP_SPEED_MPS = 0.03;
     private static final double POSITION_TOLERANCE_METERS = 0.05; // how far away it can be from goal before its considered arrived
     private static final double HEADING_TOLERANCE_RAD = Math.toRadians(3.0); // how far away it can face before its considered the right heading
     private static final double CROSS_TRACK_KP = 1.0; // How strongly the robot steers sidaways back toward the line
+    private static final double ALONG_TRACK_KP = 2.0;
     private static final double HEADING_KP = 4.0; // Controls how strongly toward the final heading
-    private static final double MAX_TURN_RATE_RAD_PER_SEC = Math.PI; // caps rotation at pi radians per second
+    private static final double MAX_TURN_RATE_RAD_PER_SEC = Math.toRadians(45.0);
+    private static final double MAX_TURN_ACCEL_RAD_PER_SEC2 = Math.toRadians(90.0);
+    private static final double STOP_TURN_RATE_RAD_PER_SEC = Math.toRadians(5.0);
 
     private final CommandSwerveDrivetrain drivetrain;
     private final int targetTagId;
-    private final SlewRateLimiter alongLineSpeed = new SlewRateLimiter(MAX_ACCEL_MPS2);
+    private final SlewRateLimiter turnRateLimiter = new SlewRateLimiter(MAX_TURN_ACCEL_RAD_PER_SEC2);
     private final SwerveRequest.ApplyRobotSpeeds driveRequest =
             new SwerveRequest.ApplyRobotSpeeds().withDriveRequestType(DriveRequestType.Velocity);
 
     private Pose2d goal;
     private Translation2d lineDirection;
+    private Translation2d fieldVelocity;
+    private double lastUpdateSeconds;
 
     private DriveToTag(CommandSwerveDrivetrain drivetrain, int targetTagId) {
         this.drivetrain = drivetrain;
@@ -48,7 +55,9 @@ public final class DriveToTag extends Command {
 
     @Override
     public void initialize() {
-        alongLineSpeed.reset(0.0);
+        turnRateLimiter.reset(0.0);
+        fieldVelocity = new Translation2d();
+        lastUpdateSeconds = Timer.getFPGATimestamp();
         goal = null;
         lineDirection = new Translation2d();
         //grabs position of the tag
@@ -88,22 +97,33 @@ public final class DriveToTag extends Command {
                 + toGoal.getY() * lineDirection.getY();
         Translation2d sidewaysError = toGoal.minus(lineDirection.times(alongError));
 
-        // As the remaining distance shrinks, reduce speed so the robot can stop.
-        double brakingSpeed = Math.sqrt(2.0 * MAX_ACCEL_MPS2 * Math.abs(alongError));
-        double requestedSpeed = Math.copySign(Math.min(MAX_SPEED_MPS, brakingSpeed), alongError);
-        Translation2d fieldVelocity = lineDirection.times(alongLineSpeed.calculate(requestedSpeed))
+        Translation2d requestedVelocity = lineDirection.times(ALONG_TRACK_KP * alongError)
                 .plus(sidewaysError.times(CROSS_TRACK_KP));
-        double speed = fieldVelocity.getNorm();
-        if (speed > MAX_SPEED_MPS) {
-            fieldVelocity = fieldVelocity.times(MAX_SPEED_MPS / speed);
+
+        // Aim inside the finish tolerance so slowing down still carries us across it.
+        double remainingDistance = Math.max(0.0, toGoal.getNorm() - POSITION_TOLERANCE_METERS / 2.0);
+        double speedLimit = Math.min(MAX_SPEED_MPS, ALONG_TRACK_KP * remainingDistance);
+        double requestedSpeed = requestedVelocity.getNorm();
+        if (requestedSpeed > speedLimit) {
+            requestedVelocity = requestedVelocity.times(speedLimit / requestedSpeed);
         }
 
-        double headingError = goal.getRotation().minus(current.getRotation()).getRadians();
-        double turnRate = MathUtil.clamp(
-                HEADING_KP * headingError, -MAX_TURN_RATE_RAD_PER_SEC, MAX_TURN_RATE_RAD_PER_SEC);
-        if (toGoal.getNorm() <= POSITION_TOLERANCE_METERS) {
-            fieldVelocity = new Translation2d();
+        double now = Timer.getFPGATimestamp();
+        double maxVelocityChange = MAX_ACCEL_MPS2 * (now - lastUpdateSeconds);
+        lastUpdateSeconds = now;
+        Translation2d velocityChange = requestedVelocity.minus(fieldVelocity);
+        double change = velocityChange.getNorm();
+        if (change > maxVelocityChange) {
+            velocityChange = velocityChange.times(maxVelocityChange / change);
         }
+        fieldVelocity = fieldVelocity.plus(velocityChange);
+
+        double headingError = goal.getRotation().minus(current.getRotation()).getRadians();
+        double remainingHeadingError = Math.copySign(
+                Math.max(0.0, Math.abs(headingError) - HEADING_TOLERANCE_RAD / 2.0), headingError);
+        double requestedTurnRate = MathUtil.clamp(
+                HEADING_KP * remainingHeadingError, -MAX_TURN_RATE_RAD_PER_SEC, MAX_TURN_RATE_RAD_PER_SEC);
+        double turnRate = turnRateLimiter.calculate(requestedTurnRate);
 
         drivetrain.setControl(driveRequest.withSpeeds(ChassisSpeeds.fromFieldRelativeSpeeds(
                 fieldVelocity.getX(), fieldVelocity.getY(), turnRate, current.getRotation())));
@@ -115,10 +135,14 @@ public final class DriveToTag extends Command {
             return true;
         }
 
-        Pose2d current = drivetrain.getState().Pose;
-        return current.getTranslation().getDistance(goal.getTranslation()) <= POSITION_TOLERANCE_METERS
-                && Math.abs(goal.getRotation().minus(current.getRotation()).getRadians())
-                        <= HEADING_TOLERANCE_RAD;
+        var state = drivetrain.getState();
+        return state.Pose.getTranslation().getDistance(goal.getTranslation()) <= POSITION_TOLERANCE_METERS
+                && Math.abs(goal.getRotation().minus(state.Pose.getRotation()).getRadians())
+                        <= HEADING_TOLERANCE_RAD
+                && fieldVelocity.getNorm() <= STOP_SPEED_MPS
+                && Math.abs(turnRateLimiter.lastValue()) <= STOP_TURN_RATE_RAD_PER_SEC
+                && Math.hypot(state.Speeds.vxMetersPerSecond, state.Speeds.vyMetersPerSecond) <= STOP_SPEED_MPS
+                && Math.abs(state.Speeds.omegaRadiansPerSecond) <= STOP_TURN_RATE_RAD_PER_SEC;
     }
 
     @Override
