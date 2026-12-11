@@ -102,10 +102,9 @@ public class TunerConstants {
     private static final Voltage kSteerFrictionVoltage = Volts.of(0.2);
     private static final Voltage kDriveFrictionVoltage = Volts.of(0.2);
 
-    private static final boolean IS_RED =
-        RobotController.getSerialNumber().equals("030A827B");
-    private static final boolean IS_BLUE =
-        RobotController.getSerialNumber().equals("032243C9");
+    private static final String kRobotSerialNumber = RobotController.getSerialNumber();
+    private static final boolean IS_RED = "030a827b".equalsIgnoreCase(kRobotSerialNumber);
+    private static final boolean IS_BLUE = "032243c9".equalsIgnoreCase(kRobotSerialNumber);
 
     private static final CANBus kCANBus = IS_RED
         ? new CANBus("CANivore2", "./logs/example.hoot")
