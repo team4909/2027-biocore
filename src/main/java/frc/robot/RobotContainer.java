@@ -30,6 +30,7 @@ import frc.robot.commands.AimAtTag;
 import frc.robot.commands.DriveToTag;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.LED.LEDSubsystem;
 import frc.robot.subsystems.Vision.Vision;
 import frc.robot.subsystems.Vision.VisionConstants;
 import frc.robot.subsystems.Vision.VisionIO;
@@ -78,6 +79,8 @@ public class RobotContainer {
         createCameraIO(VisionConstants.frontLeftCameraName, VisionConstants.robotToFrontLeftCamera),
         createCameraIO(VisionConstants.frontRightCameraName, VisionConstants.robotToFrontRightCamera)
     );
+
+    private final LEDSubsystem leds = new LEDSubsystem(15, drivetrain, vision);
 
     //Choose auto and choose mirror.
     private SendableChooser<Command> autoChooser;

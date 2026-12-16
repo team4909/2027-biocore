@@ -1,107 +1,78 @@
 package frc.robot.subsystems.LED;
 
 import com.ctre.phoenix6.hardware.CANdle;
-import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANdleConfiguration;
 import com.ctre.phoenix6.controls.SolidColor;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.signals.RGBWColor;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import java.util.function.DoubleSupplier;
-//IMPORTANT!!! candle.setControl(new SolidColor(startIndex, endIndex).withColor(new RGBWColor(r, g, b, 0)));
+import edu.wpi.first.math.MathUtil;
+import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.Vision.Vision;
+
 public class LEDSubsystem extends SubsystemBase {
-    private CANdle candle;
-    private static final String kRobotSerialNumber = RobotController.getSerialNumber();
-    private static final boolean IS_RED = "030a827b".equalsIgnoreCase(kRobotSerialNumber);
-    private static final boolean IS_BLUE = "032243c9".equalsIgnoreCase(kRobotSerialNumber);
-    private static final int totalLEDs = IS_RED ? 84 : 110;
+    private static final int FIRST_LED = 8; // Skip the CANdle's built-in LEDs.
+    private static final boolean IS_RED = "030a827b".equalsIgnoreCase(RobotController.getSerialNumber());
+    private static final int[] STRIP_LENGTHS = {IS_RED ? 19 : 45, 19, 19, 19};
+    private static final int LED_COUNT = java.util.Arrays.stream(STRIP_LENGTHS).sum();
 
-        
-    private static final int frontStrip = IS_RED ? 19 : 45;
+    private final CANdle candle;
+    private final CommandSwerveDrivetrain drivetrain;
+    private final Vision vision;
 
-    private final int leftStrip = 19;
-    private final int backStrip = 19;
-    private final int rightStrip = 19;
-    private final double maxVoltage = 12.8;
-    private final double minVoltage = 10;
-
-    private int frontEndIndex;
-    private int leftEndIndex;
-    private int backEndIndex;
-    private int rightEndIndex;
-
-
-
-    public LEDSubsystem(int canID, DoubleSupplier speedSupplier) {
+    public LEDSubsystem(int canID, CommandSwerveDrivetrain drivetrain, Vision vision) {
+        this.drivetrain = drivetrain;
+        this.vision = vision;
         candle = new CANdle(canID);
 
         CANdleConfiguration config = new CANdleConfiguration();
-        config.LED.BrightnessScalar = 0.7; 
+        config.LED.BrightnessScalar = 0.7;
         candle.getConfigurator().apply(config);
     }
 
-
-    public void setSolidColor(int r, int g, int b, int startIndex, int endIndex) {
-        candle.setControl(
-            new SolidColor(startIndex,endIndex)                
-            .withColor(new RGBWColor(r, g, b, 0))
-        );
+    private void setColor(int start, int count, int red, int green, int blue) {
+        if (count > 0) {
+            candle.setControl(new SolidColor(start, start + count - 1)
+                .withColor(new RGBWColor(red, green, blue, 0)));
+        }
     }
 
-    public void clearLEDs() {
-        setSolidColor(0, 0, 0, 0, totalLEDs-1);
-    }
-    
     @Override
     public void periodic() {
-        double batteryVoltage = RobotController.getBatteryVoltage();
-
-        double fraction = Math.max(0.0, Math.min(1.0, (batteryVoltage - minVoltage) / (maxVoltage - minVoltage))); //Clamp the voltage
-        //so you can't get negative numbers, or numbers bigger than 12.8/max
-
-        frontEndIndex = (int) (frontStrip * fraction);
-        leftEndIndex = (int) (leftStrip * fraction);
-        backEndIndex = (int) (backStrip * fraction);
-        rightEndIndex = (int) (rightStrip * fraction);
-
         if (DriverStation.isDisabled()) {
-            runDisabledLEDs();
-        } else if (DriverStation.isAutonomous()) {
-            runAutoLEDs();
+            showBatteryLevel();
         } else {
-            runTeleopLEDs();
+            showSpeedAndVision();
         }
     }
 
-    //Disabled functions
-    private void runDisabledLEDs() {
-        clearLEDs();
-
-        if (frontEndIndex > 0) {
-            setSolidColor(0, 0, 255, 8, 8 + frontEndIndex - 1);
-        }
-
-        if (backEndIndex > 0) {
-            setSolidColor(0, 0, 255, 53, 53 + backEndIndex - 1);
-        }
-        if (leftEndIndex > 0) {
-            setSolidColor(0, 0, 255, 72, 72 + leftEndIndex - 1);
-        }
-        if (rightEndIndex > 0) {
-            setSolidColor(0, 0, 255, 91, 91 + rightEndIndex - 1);
+    private void showBatteryLevel() {
+        double fraction = MathUtil.clamp((RobotController.getBatteryVoltage() - 10.0) / 2.8, 0.0, 1.0);
+        int start = FIRST_LED;
+        for (int length : STRIP_LENGTHS) {
+            int lit = (int) (length * fraction);
+            setColor(start, lit, 0, 0, 255);
+            setColor(start + lit, length - lit, 0, 0, 0);
+            start += length;
         }
     }
 
-    //Autonomous functions
-    private void runAutoLEDs() {   
-        clearLEDs();     
-    }
+    private void showSpeedAndVision() {
+        int half = LED_COUNT / 2;
+        var speeds = drivetrain.getState().Speeds;
+        double speed = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        int green = (int) Math.round(MathUtil.interpolate(50, 255, speed / 5.0));
+        setColor(FIRST_LED, half, 0, green, 0);
 
-    //Teleop functions
-    private void runTeleopLEDs() {
-        clearLEDs();
+        boolean left = vision.hasTarget(0);
+        boolean right = vision.hasTarget(1);
+        int purple = 30;
+        if (left && right) {
+            purple = 232;
+        } else if (left || right) {
+            purple = 128;
+        }
+        setColor(FIRST_LED + half, LED_COUNT - half, purple, 0, purple);
     }
-
 }
