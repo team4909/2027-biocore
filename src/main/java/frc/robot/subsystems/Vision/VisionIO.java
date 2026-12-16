@@ -17,6 +17,7 @@ public interface VisionIO {
   public static class VisionIOInputs {
     public boolean connected = false;
     public boolean hasTarget = false;
+    public int[] visibleTagIds = new int[0];
     public double targetTimestampSeconds = 0.0;
 
     public TargetObservation  latestTargetObservation =

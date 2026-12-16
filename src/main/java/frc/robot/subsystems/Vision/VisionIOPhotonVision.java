@@ -51,6 +51,8 @@ public class VisionIOPhotonVision implements VisionIO {
     // Update latest target observation
     inputs.targetTimestampSeconds = result.getTimestampSeconds();
     inputs.hasTarget = result.hasTargets();
+    inputs.visibleTagIds = result.getTargets().stream()
+        .mapToInt(target -> target.getFiducialId()).filter(id -> id >= 0).toArray();
 
     if (inputs.hasTarget) {
         inputs.latestTargetObservation =

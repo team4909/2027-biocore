@@ -80,7 +80,7 @@ public class RobotContainer {
         createCameraIO(VisionConstants.frontRightCameraName, VisionConstants.robotToFrontRightCamera)
     );
 
-    private final LEDSubsystem leds = new LEDSubsystem(15, drivetrain, vision);
+    private final LEDSubsystem leds = new LEDSubsystem(drivetrain, vision);
 
     //Choose auto and choose mirror.
     private SendableChooser<Command> autoChooser;

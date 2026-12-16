@@ -12,34 +12,58 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Vision.Vision;
 
 public class LEDSubsystem extends SubsystemBase {
-    private static final int FIRST_LED = 8; // Skip the CANdle's built-in LEDs.
-    private static final boolean IS_RED = "030a827b".equalsIgnoreCase(RobotController.getSerialNumber());
+    private static final int FIRST_LED = 8; // External strips follow the onboard LEDs.
+    private static final String SERIAL = RobotController.getSerialNumber();
+    private static final boolean IS_RED = "030a827b".equalsIgnoreCase(SERIAL);
+    private static final int CANDLE_ID = "032243c9".equalsIgnoreCase(SERIAL) ? 0 : 15;
     private static final int[] STRIP_LENGTHS = {IS_RED ? 19 : 45, 19, 19, 19};
     private static final int LED_COUNT = java.util.Arrays.stream(STRIP_LENGTHS).sum();
 
     private final CANdle candle;
     private final CommandSwerveDrivetrain drivetrain;
     private final Vision vision;
+    private boolean connected;
+    private double nextCheck;
 
-    public LEDSubsystem(int canID, CommandSwerveDrivetrain drivetrain, Vision vision) {
+    public LEDSubsystem(CommandSwerveDrivetrain drivetrain, Vision vision) {
         this.drivetrain = drivetrain;
         this.vision = vision;
-        candle = new CANdle(canID);
+        candle = new CANdle(CANDLE_ID);
 
         CANdleConfiguration config = new CANdleConfiguration();
         config.LED.BrightnessScalar = 0.7;
-        candle.getConfigurator().apply(config);
+        var status = candle.getConfigurator().apply(config);
+        if (!status.isOK()) {
+            DriverStation.reportWarning("CANdle " + CANDLE_ID + " configuration failed on "
+                + candle.getNetwork() + ": " + status, false);
+        }
     }
 
     private void setColor(int start, int count, int red, int green, int blue) {
         if (count > 0) {
-            candle.setControl(new SolidColor(start, start + count - 1)
+            var status = candle.setControl(new SolidColor(start, start + count - 1)
                 .withColor(new RGBWColor(red, green, blue, 0)));
+            if (!status.isOK() && connected) {
+                connected = false;
+                DriverStation.reportWarning("CANdle LED command failed: " + status, false);
+            }
         }
     }
 
     @Override
     public void periodic() {
+        double now = RobotController.getFPGATime() / 1e6;
+        if (now >= nextCheck) {
+            nextCheck = now + 1.0;
+            boolean online = candle.isConnected();
+            if (!online && connected) {
+                DriverStation.reportWarning("Lost CANdle " + candle.getDeviceID()
+                    + " on " + candle.getNetwork(), false);
+            }
+            connected = online;
+            edu.wpi.first.wpilibj.smartdashboard.SmartDashboard.putBoolean("CANdle/Connected", online);
+            setColor(0, FIRST_LED, 0, 0, 100);
+        }
         if (DriverStation.isDisabled()) {
             showBatteryLevel();
         } else {
@@ -65,14 +89,11 @@ public class LEDSubsystem extends SubsystemBase {
         int green = (int) Math.round(MathUtil.interpolate(50, 255, speed / 5.0));
         setColor(FIRST_LED, half, 0, green, 0);
 
-        boolean left = vision.hasTarget(0);
-        boolean right = vision.hasTarget(1);
-        int purple = 30;
-        if (left && right) {
-            purple = 232;
-        } else if (left || right) {
-            purple = 128;
+        int start = FIRST_LED + half;
+        switch (vision.getVisibleTagCount()) {
+            case 0 -> setColor(start, LED_COUNT - half, 255, 0, 0);
+            case 1 -> setColor(start, LED_COUNT - half, 128, 0, 128);
+            default -> setColor(start, LED_COUNT - half, 0, 0, 255);
         }
-        setColor(FIRST_LED + half, LED_COUNT - half, purple, 0, purple);
     }
 }

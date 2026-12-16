@@ -106,6 +106,18 @@ public class Vision extends SubsystemBase {
         && targetAge >= 0.0
         && targetAge < 0.25;
   }
+  public int getVisibleTagCount() {
+    var ids = new java.util.HashSet<Integer>();
+    for (int i = 0; i < inputs.length; i++) {
+      if (hasTarget(i)) {
+        for (int id : inputs[i].visibleTagIds) {
+          ids.add(id);
+        }
+      }
+    }
+    return ids.size();
+  }
+
   // TODO: Figure out if it should return ty
   public Rotation2d getTargetX(int cameraIndex) {
     // return inputs[cameraIndex].latestTargetObservation.tx();
