@@ -7,20 +7,19 @@
 
 package frc.robot.subsystems.Vision;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import org.littletonrobotics.junction.AutoLog;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+
+import org.wpilib.system.Timer;
 
 public interface VisionIO {
-  @AutoLog
   public static class VisionIOInputs {
     public boolean connected = false;
     public boolean hasTarget = false;
     public double targetTimestampSeconds = 0.0;
 
     public TargetObservation  latestTargetObservation =
-        new TargetObservation(Rotation2d.kZero, Rotation2d.kZero);
+        new TargetObservation(Rotation2d.ZERO, Rotation2d.ZERO);
     public PoseObservation[] poseObservations = new PoseObservation[0];
     public int[] tagIds = new int[0];
   }

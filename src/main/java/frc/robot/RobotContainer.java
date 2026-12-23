@@ -4,7 +4,7 @@
 
 package frc.robot;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 import java.util.List;
 
@@ -12,19 +12,20 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.Orchestra;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+
+import org.wpilib.framework.RobotBase;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.RobotModeTriggers;
+import org.wpilib.command2.sysid.SysIdRoutine.Direction;
 
 import frc.robot.commands.AimAtTag;
 import frc.robot.generated.TunerConstants;
@@ -69,8 +70,8 @@ public class RobotContainer {
 
     //Make the DT
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-    private final SwerveRequest.ApplyRobotSpeeds pathPlannerDrive =
-            new SwerveRequest.ApplyRobotSpeeds(); 
+    private final SwerveRequest.ApplyRobotVelocity pathPlannerDrive =
+            new SwerveRequest.ApplyRobotVelocity(); 
             
     private final Vision vision = new Vision(
         drivetrain::addVisionMeasurement,
@@ -79,8 +80,8 @@ public class RobotContainer {
     );
 
     //Choose auto and choose mirror.
-    private SendableChooser<Command> autoChooser;
-    private final SendableChooser<Boolean> mirrorChooser = new SendableChooser<>();
+    private Selectable<Command> autoChooser;
+    private final Selectable<Boolean> mirrorChooser = new Selectable<>();
 
     //Music subsystem
     private final MusicSubsystem musicSubsystem = new MusicSubsystem(
@@ -101,14 +102,14 @@ public class RobotContainer {
         configureNamedCommands();
 
         //Autonomous
-        SmartDashboard.putNumber("Auto/HeadingDeg", 0.0);
-        SmartDashboard.putNumber("Auto/RequestedOmega", 0.0);
+        NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Auto/HeadingDeg").setDouble(0.0);
+        NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Auto/RequestedOmega").setDouble(0.0);
 
         //Depends on where you are on the field,
         //for autos.
-        mirrorChooser.setDefaultOption("Don't Mirror (Blue)", false);
-        mirrorChooser.addOption("Mirror Path (Red)", true);
-        SmartDashboard.putData("Manual Mirror Override", mirrorChooser);
+        mirrorChooser.addDefault("Don't Mirror (Blue)", false);
+        mirrorChooser.add("Mirror Path (Red)", true);
+        Tunables.publish("Manual Mirror Override", mirrorChooser);
 
         //Configures pathPlanner with the drivetrains
         //pose, resetPose, and getRobotRelativeSpeeds methods
@@ -116,8 +117,8 @@ public class RobotContainer {
         //builds the autoChooser
         autoChooser = AutoBuilder.buildAutoChooser();
 
-        SmartDashboard.putData("Auto Mode", autoChooser);
-                SmartDashboard.putNumber("Auto/HeadingDeg",drivetrain.getState().Pose.getRotation().getDegrees());
+        Tunables.publish("Auto Mode", autoChooser);
+                NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Auto/HeadingDeg").setDouble(drivetrain.getState().Pose.getRotation().getDegrees());
         
         //Connects controller's buttons //--Walter--//
         configureBindings();
@@ -155,13 +156,13 @@ public class RobotContainer {
                 drivetrain
             );
         } catch (Exception e) {
-            DriverStation.reportError("Failed to configure PathPlanner AutoBuilder", e.getStackTrace());
+            System.err.println("Failed to configure PathPlanner AutoBuilder: " + e);
         }
     }
 
-    private void driveRobotRelative(ChassisSpeeds speeds) {
-        SmartDashboard.putNumber("Auto/RequestedOmega", speeds.omegaRadiansPerSecond);
-        drivetrain.setControl(pathPlannerDrive.withSpeeds(speeds));
+    private void driveRobotRelative(ChassisVelocities speeds) {
+        NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Auto/RequestedOmega").setDouble(speeds.omega);
+        drivetrain.setControl(pathPlannerDrive.withVelocity(speeds));
 
     }
 
@@ -187,15 +188,15 @@ public class RobotContainer {
         ));
 
         // SysId (System Identification) routines
-        joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+        joystick.view().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.FORWARD));
+        joystick.view().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.REVERSE));
+        joystick.menu().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.FORWARD));
+        joystick.menu().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.REVERSE));
 
         // Reset heading
-        joystick.back().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+        joystick.view().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         
-        joystick.povDown().whileTrue(
+        joystick.dpadDown().whileTrue(
             new AimAtTag(
                 drivetrain, 
                 vision, 
@@ -217,11 +218,11 @@ public class RobotContainer {
         //when you press it and hold the first
         //method plays, once, and when you let go
         //(onFalse) and it stops the music
-        joystick.povUp().onTrue(Commands.runOnce(() -> 
+        joystick.dpadUp().onTrue(Commands.runOnce(() -> 
             // Plays a random song from
             musicSubsystem.playRandomSong())
         );
-        joystick.povUp().onFalse(Commands.runOnce(() ->
+        joystick.dpadUp().onFalse(Commands.runOnce(() ->
                 musicSubsystem.stopMusic())
         );
         //endregion

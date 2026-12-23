@@ -1,6 +1,6 @@
 package frc.robot.generated;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.*;
@@ -9,11 +9,11 @@ import com.ctre.phoenix6.signals.*;
 import com.ctre.phoenix6.swerve.*;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.*;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.RobotController;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.units.measure.*;
+import frc.robot.RobotProfile;
 
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
@@ -102,18 +102,12 @@ public class TunerConstants {
     private static final Voltage kSteerFrictionVoltage = Volts.of(0.2);
     private static final Voltage kDriveFrictionVoltage = Volts.of(0.2);
 
-    private static final String kRobotSerialNumber = RobotController.getSerialNumber();
-    private static final boolean IS_RED = "030a827b".equalsIgnoreCase(kRobotSerialNumber);
-    private static final boolean IS_BLUE = "032243c9".equalsIgnoreCase(kRobotSerialNumber);
-
-    private static final CANBus kCANBus = IS_RED
-        ? new CANBus("CANivore2", "./logs/example.hoot")
-        : IS_BLUE
-            ? new CANBus("", "./logs/example.hoot")
-            : new CANBus("");
+    private static final RobotProfile PROFILE = RobotProfile.current();
+    private static final boolean IS_BLUE = !PROFILE.red();
+    private static final CANBus kCANBus = PROFILE.drivetrainBus().isEmpty() ? new CANBus() : new CANBus(PROFILE.drivetrainBus());
 
     public static final SwerveDrivetrainConstants DrivetrainConstants = new SwerveDrivetrainConstants()
-            .withCANBusName(kCANBus.getName())
+            .withNetwork(kCANBus)
             .withPigeon2Id(kPigeonId)
             .withPigeon2Configs(pigeonConfigs);
 
@@ -146,7 +140,7 @@ public class TunerConstants {
     private static final int kFrontLeftSteerMotorId = 44;
     private static final int kFrontLeftEncoderId = 4;
     private static final Angle kFrontLeftEncoderOffset = Rotations.of(
-        IS_BLUE ? -0.438232421875 : IS_RED ? 0.43603515625 : 0
+        IS_BLUE ? -0.438232421875 : 0.43603515625
     );
 
     private static final boolean kFrontLeftSteerMotorInverted = false;
@@ -160,7 +154,7 @@ public class TunerConstants {
     private static final int kFrontRightSteerMotorId = IS_BLUE ? 33 : 11;
     private static final int kFrontRightEncoderId = IS_BLUE ? 3 : 1;
     private static final Angle kFrontRightEncoderOffset = Rotations.of(
-        IS_BLUE ? 0.154541015625 : IS_RED ? -0.023681640625 : 0
+        IS_BLUE ? 0.154541015625 : -0.023681640625
     );
 
     private static final boolean kFrontRightSteerMotorInverted = false;
@@ -174,7 +168,7 @@ public class TunerConstants {
     private static final int kBackLeftSteerMotorId = IS_BLUE ? 11 : 33;
     private static final int kBackLeftEncoderId = IS_BLUE ? 1 : 3;
     private static final Angle kBackLeftEncoderOffset = Rotations.of(
-        IS_BLUE ? -0.059814453125 : IS_RED ? 0.189697265625 : 0
+        IS_BLUE ? -0.059814453125 : 0.189697265625
     );
 
     private static final boolean kBackLeftSteerMotorInverted = false;
@@ -187,7 +181,7 @@ public class TunerConstants {
     private static final int kBackRightSteerMotorId = 22;
     private static final int kBackRightEncoderId = 2;
     private static final Angle kBackRightEncoderOffset = Rotations.of(
-        IS_BLUE ? -0.3662109375 : IS_RED ? 0.48046875 : 0
+        IS_BLUE ? -0.3662109375 : 0.48046875
     );
 
     private static final boolean kBackRightSteerMotorInverted = false;

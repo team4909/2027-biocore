@@ -21,20 +21,20 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructArrayPublisher;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StructArrayPublisher;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
+import org.wpilib.system.Timer;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.subsystems.Vision.VisionIO.PoseObservationType;
 import frc.robot.subsystems.Vision.VisionIO.VisionIOInputs;
 
@@ -72,7 +72,7 @@ public class Vision extends SubsystemBase {
     var table = NetworkTableInstance.getDefault().getTable("Vision");
     for (int i = 0; i < inputs.length; i++) {
       disconnectedAlerts[i] =
-          new Alert("Vision camera " + io[i].getName() + " is disconnected.", AlertType.kWarning);
+          new Alert("Vision" + i, "Vision camera " + io[i].getName() + " is disconnected.", Level.MEDIUM);
       var cameraTable = table.getSubTable(io[i].getName());
       tagPosePublishers[i] =
           cameraTable.getStructArrayTopic("TagPoses", Pose3d.struct).publish();
@@ -100,7 +100,7 @@ public class Vision extends SubsystemBase {
    */
   public boolean hasTarget(int cameraIndex) {
     double targetAge =
-        Timer.getFPGATimestamp() - inputs[cameraIndex].targetTimestampSeconds;
+        Timer.getTimestamp() - inputs[cameraIndex].targetTimestampSeconds;
     return inputs[cameraIndex].hasTarget
         && inputs[cameraIndex].connected
         && targetAge >= 0.0
@@ -130,7 +130,7 @@ public class Vision extends SubsystemBase {
     //     hasTarget
     // );
 
-    // SmartDashboard.putNumber(
+    // NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry(
     //     "Vision/Aiming/TxDegrees",
     //     hasTarget ? getTargetX(cameraIndex).getDegrees() : 0.0
     // );
@@ -252,17 +252,17 @@ public class Vision extends SubsystemBase {
     if (camerasWithTarget.size() == 2) {
       temp[1] = camerasWithTarget.get(1);
     }
-    SmartDashboard.putNumberArray("Vision/Aiming/cams_with_target", temp);
+    NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cams_with_target").setDoubleArray(temp);
 
     if (camerasWithTarget.contains(0)) {
-      SmartDashboard.putNumber("Vision/Aiming/cam0_tx", getTargetX(0).getDegrees()); 
+      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam0_tx").setDouble(getTargetX(0).getDegrees()); 
     } else {
-      SmartDashboard.putNumber("Vision/Aiming/cam0_tx", 0);
+      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam0_tx").setDouble(0);
     }
     if (camerasWithTarget.contains(1)) {
-      SmartDashboard.putNumber("Vision/Aiming/cam1_tx", getTargetX(1).getDegrees()); 
+      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam1_tx").setDouble(getTargetX(1).getDegrees()); 
     } else {
-      SmartDashboard.putNumber("Vision/Aiming/cam1_tx", 0);
+      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam1_tx").setDouble(0);
     }
 
 

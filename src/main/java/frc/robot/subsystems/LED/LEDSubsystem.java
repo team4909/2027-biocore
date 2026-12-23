@@ -1,25 +1,23 @@
 package frc.robot.subsystems.LED;
 
 import com.ctre.phoenix6.hardware.CANdle;
-import com.ctre.phoenix6.CANBus;
+import frc.robot.RobotProfile;
 import com.ctre.phoenix6.configs.CANdleConfiguration;
 import com.ctre.phoenix6.controls.SolidColor;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.system.RobotController;
+import org.wpilib.command2.SubsystemBase;
 import com.ctre.phoenix6.signals.RGBWColor;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+
 import java.util.function.DoubleSupplier;
 //IMPORTANT!!! candle.setControl(new SolidColor(startIndex, endIndex).withColor(new RGBWColor(r, g, b, 0)));
 public class LEDSubsystem extends SubsystemBase {
     private CANdle candle;
-    private static final String kRobotSerialNumber = RobotController.getSerialNumber();
-    private static final boolean IS_RED = "030a827b".equalsIgnoreCase(kRobotSerialNumber);
-    private static final boolean IS_BLUE = "032243c9".equalsIgnoreCase(kRobotSerialNumber);
-    private static final int totalLEDs = IS_RED ? 84 : 110;
-
-        
-    private static final int frontStrip = IS_RED ? 19 : 45;
+    private static final int frontStrip = RobotProfile.current().red() ? 19 : 45;
+    private static final int backStart = 8 + frontStrip;
+    private static final int leftStart = backStart + 19;
+    private static final int rightStart = leftStart + 19;
+    private static final int totalLEDs = rightStart + 19;
 
     private final int leftStrip = 19;
     private final int backStrip = 19;
@@ -35,7 +33,7 @@ public class LEDSubsystem extends SubsystemBase {
 
 
     public LEDSubsystem(int canID, DoubleSupplier speedSupplier) {
-        candle = new CANdle(canID);
+        candle = new CANdle(canID, new com.ctre.phoenix6.CANBus());
 
         CANdleConfiguration config = new CANdleConfiguration();
         config.LED.BrightnessScalar = 0.7; 
@@ -66,9 +64,9 @@ public class LEDSubsystem extends SubsystemBase {
         backEndIndex = (int) (backStrip * fraction);
         rightEndIndex = (int) (rightStrip * fraction);
 
-        if (DriverStation.isDisabled()) {
+        if (RobotState.isDisabled()) {
             runDisabledLEDs();
-        } else if (DriverStation.isAutonomous()) {
+        } else if (RobotState.isAutonomous()) {
             runAutoLEDs();
         } else {
             runTeleopLEDs();
@@ -84,13 +82,13 @@ public class LEDSubsystem extends SubsystemBase {
         }
 
         if (backEndIndex > 0) {
-            setSolidColor(0, 0, 255, 53, 53 + backEndIndex - 1);
+            setSolidColor(0, 0, 255, backStart, backStart + backEndIndex - 1);
         }
         if (leftEndIndex > 0) {
-            setSolidColor(0, 0, 255, 72, 72 + leftEndIndex - 1);
+            setSolidColor(0, 0, 255, leftStart, leftStart + leftEndIndex - 1);
         }
         if (rightEndIndex > 0) {
-            setSolidColor(0, 0, 255, 91, 91 + rightEndIndex - 1);
+            setSolidColor(0, 0, 255, rightStart, rightStart + rightEndIndex - 1);
         }
     }
 

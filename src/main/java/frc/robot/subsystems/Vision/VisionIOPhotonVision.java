@@ -7,9 +7,9 @@
 
 package frc.robot.subsystems.Vision;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform3d;
 
 import static frc.robot.subsystems.Vision.VisionConstants.*;
 
@@ -59,7 +59,7 @@ public class VisionIOPhotonVision implements VisionIO {
                 Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
     } else {
         inputs.latestTargetObservation =
-            new TargetObservation(Rotation2d.kZero, Rotation2d.kZero);
+            new TargetObservation(Rotation2d.ZERO, Rotation2d.ZERO);
     }
 
       // Add pose observation

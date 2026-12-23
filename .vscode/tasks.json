@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SystemCore: Check connection (no deploy)",
+      "type": "process",
+      "command": "${workspaceFolder}/systemcore/gradlew",
+      "args": [
+        "discoversystemcore",
+        "-PteamNumber=4909",
+        "--offline"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/systemcore",
+        "env": {
+          "JAVA_HOME": "${workspaceFolder}/systemcore/.gradle/jdk25"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "SystemCore: Deploy serial reader only (replaces robot program)",
+      "type": "process",
+      "command": "${workspaceFolder}/systemcore/gradlew",
+      "args": [
+        "deploy",
+        "-PteamNumber=4909"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/systemcore",
+        "env": {
+          "JAVA_HOME": "${workspaceFolder}/systemcore/.gradle/jdk25"
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

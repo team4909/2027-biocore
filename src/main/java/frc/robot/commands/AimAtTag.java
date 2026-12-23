@@ -2,14 +2,14 @@ package frc.robot.commands;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.command2.Command;
 
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Vision.Vision;
@@ -75,7 +75,7 @@ public class AimAtTag extends Command {
         if (targetTagPose.isEmpty()) {
             //requested omega is requested change, with a number
             //so think of it as "requested to turn at this speed/angle"
-            SmartDashboard.putNumber("Vision/Aiming/RequestedOmega", 0.0);
+            NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/RequestedOmega").setDouble(0.0);
             drivetrain.setControl(new SwerveRequest.SwerveDriveBrake());
             return;
         }
@@ -98,15 +98,13 @@ public class AimAtTag extends Command {
         
         //this is so that we dont turn too fast.
         //maxAngularVelocity is the max speed we can turn at
-        output = MathUtil.clamp(
+        output = Math.clamp(
             output,
             -maxAngularVelocity,
             maxAngularVelocity
         );
 
-        SmartDashboard.putNumber(
-        "Vision/Aiming/RequestedOmega",
-            output
+        NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/RequestedOmega").setDouble(output
         );
         //request drive train to turn
         drivetrain.setControl(

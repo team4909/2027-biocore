@@ -1,5 +1,27 @@
 # 2027-BioCore
 
+> **SystemCore migration in progress.** The root project and its deployment instructions still target roboRIO. Do not use them to deploy to either SystemCore.
+
+### Finding the SystemCore serial numbers
+
+The separate `systemcore/` project is an identification program for WPILib 2027.0.0-alpha-8 and Java 25, matching the observed 2027.0.0-beta17 image (supported image range 14–18). It does not drive the robot. **Deploying it replaces the installed robot program.** Only use this if you can restore the installed program or the controller has no program you need to keep.
+
+1. Connect just one team 4909 controller at a time and keep it disabled.
+2. On the configured Mac, use **Terminal → Run Task → SystemCore: Deploy serial reader only (replaces robot program)**. This task requires a local JDK 25 at `systemcore/.gradle/jdk25` (ignored by Git). The standard WPILib deploy button targets the root roboRIO project. Alternatively, with Java 25 selected, run `cd systemcore` from the repository root and `./gradlew deploy` from that directory.
+3. In the 2027 Driver Station console, record the value after `SystemCore serial:` alongside the physical robot color. It repeats every five seconds. Check that `Detected chassis:` matches the physical robot. If red reports BLUE, compare the printed local MAC addresses with `red.mac` before using the drivetrain.
+
+### Chassis configuration
+
+Edit [systemcore.properties](src/main/resources/systemcore.properties) and rebuild. **Blue is the default.** To add blue's serial later, enter it after `blue.serial=`. A matching blue serial always selects blue. Leave unavailable serials blank.
+
+At startup, the reader and robot check WPILib first. If it returns an empty serial, they request the local dashboard at `http://127.0.0.1:4800/api/oshash` once. From the connected Mac, check [the controller dashboard response](http://10.49.9.200:4800/api/oshash) for the `serial` field. Red reported `8671f631411e0262`. Confirm the reader prints this value and `Detected chassis: RED` together to verify serial detection on red.
+
+When both the controller serial and `red.serial` are available, they must match for red. Otherwise, red is identified by its Ethernet MAC address observed from the Mac during discovery. Verify this address with the reader on the controller. An unmatched controller uses blue's module IDs, encoder offsets, LED layout and default bus. Red uses CANivore2.
+
+The root project accepts `-Pchassis=red` or `-Pchassis=blue` to override detection. Simulation defaults to blue. The standalone reader always runs automatic detection. Driver Station alliance does not affect either selection.
+
+Full robot deployment still requires compatible vendor libraries and migration of the robot APIs. Check the [WPILib vendor matrix](https://github.com/wpilibsuite/SystemCoreTesting#vendor-libraries). Verify module IDs, steering offsets and direction with the wheels off the ground before driving.
+
 FRC Team 4909's WPILib **2026** robot code for a CTRE Phoenix 6 swerve drivetrain with PathPlanner autonomous routines and PhotonVision AprilTag pose estimation.
 
 > **Repo name vs. season:** the repository is called `2027-biocore`, but `build.gradle`, `settings.gradle`, and `.wpilib/wpilib_preferences.json` all target the **2026** season (GradleRIO 2026.2.1, Java 17). Treat it as a 2026 robot.
@@ -42,7 +64,7 @@ The autonomous chooser is PathPlanner-only through `AutoBuilder.buildAutoChooser
 
 ### Drivetrain
 
-All devices are on the **`CANivore2`** CAN bus (see `frc.robot.generated.TunerConstants`).
+The table below describes red. Blue swaps the front-right and back-left module IDs and uses separate encoder offsets. See `frc.robot.generated.TunerConstants` for both configurations.
 
 | Device | CAN ID |
 |---|---|
@@ -415,7 +437,7 @@ The autonomous chooser is PathPlanner-only through `AutoBuilder.buildAutoChooser
 
 ### Drivetrain
 
-All devices are on the **`CANivore2`** CAN bus (see `frc.robot.generated.TunerConstants`).
+The table below describes red. Blue swaps the front-right and back-left module IDs and uses separate encoder offsets. See `frc.robot.generated.TunerConstants` for both configurations.
 
 | Device | CAN ID |
 |---|---|
