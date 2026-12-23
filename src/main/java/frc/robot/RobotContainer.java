@@ -20,7 +20,6 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
@@ -80,8 +79,6 @@ public class RobotContainer {
         createCameraIO(VisionConstants.frontRightCameraName, VisionConstants.robotToFrontRightCamera)
     );
 
-    private final LEDSubsystem leds = new LEDSubsystem(drivetrain, vision);
-
     //Choose auto and choose mirror.
     private SendableChooser<Command> autoChooser;
     private final SendableChooser<Boolean> mirrorChooser = new SendableChooser<>();
@@ -97,9 +94,8 @@ public class RobotContainer {
     );
 
     public RobotContainer() {
-        //registers vision as a subsystem
-        //this allowed the scheduler to call the periodic method of vision
-        CommandScheduler.getInstance().registerSubsystem(vision);
+        // SubsystemBase registers both vision and LEDs for periodic updates.
+        new LEDSubsystem(vision);
 
         //Currently does nothing since the commands are commented out in configureNamedCommands()
         configureNamedCommands();
