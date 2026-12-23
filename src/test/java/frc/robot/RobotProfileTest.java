@@ -60,6 +60,8 @@ class RobotProfileTest {
         String serial = ChassisIdentity.parseSerial("{\"serial\" : \"8671f631411e0262\"}");
         assertEquals("8671f631411e0262", serial);
         assertTrue(RobotProfile.select(serial, Set.of(), settings).red());
+        assertEquals("d50977809b98d11c", settings.getProperty("blue.serial"));
+        assertEquals(new RobotProfile(false, ""), RobotProfile.select("D50977809B98D11C", Set.of(), settings));
         assertFalse(RobotProfile.select("1234567890abcdef",
                 Set.of(settings.getProperty("red.mac")), settings).red());
         assertEquals("", ChassisIdentity.parseSerial("{\"serial\":null}"));

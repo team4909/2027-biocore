@@ -71,7 +71,7 @@ public class RobotContainer {
     //Make the DT
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final SwerveRequest.ApplyRobotVelocity pathPlannerDrive =
-            new SwerveRequest.ApplyRobotVelocity(); 
+            new SwerveRequest.ApplyRobotVelocity();
             
     private final Vision vision = new Vision(
         drivetrain::addVisionMeasurement,
@@ -218,7 +218,7 @@ public class RobotContainer {
         //when you press it and hold the first
         //method plays, once, and when you let go
         //(onFalse) and it stops the music
-        joystick.dpadUp().onTrue(Commands.runOnce(() -> 
+        joystick.dpadUp().onTrue(Commands.runOnce(() ->
             // Plays a random song from
             musicSubsystem.playRandomSong())
         );

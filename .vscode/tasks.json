@@ -2,18 +2,36 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "SystemCore: Deploy robot code",
+      "type": "process",
+      "command": "${workspaceFolder}/gradlew",
+      "args": [
+        "deploy",
+        "-PteamNumber=4909",
+        "--no-daemon"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "JAVA_HOME": "${userHome}/wpilib/2027/jdk/25"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "SystemCore: Check connection (no deploy)",
       "type": "process",
-      "command": "${workspaceFolder}/systemcore/gradlew",
+      "command": "${workspaceFolder}/gradlew",
       "args": [
         "discoversystemcore",
         "-PteamNumber=4909",
-        "--offline"
+        "--offline",
+        "--no-daemon"
       ],
       "options": {
-        "cwd": "${workspaceFolder}/systemcore",
+        "cwd": "${workspaceFolder}",
         "env": {
-          "JAVA_HOME": "${workspaceFolder}/systemcore/.gradle/jdk25"
+          "JAVA_HOME": "${userHome}/wpilib/2027/jdk/25"
         }
       },
       "problemMatcher": []
@@ -24,12 +42,13 @@
       "command": "${workspaceFolder}/systemcore/gradlew",
       "args": [
         "deploy",
-        "-PteamNumber=4909"
+        "-PteamNumber=4909",
+        "--no-daemon"
       ],
       "options": {
         "cwd": "${workspaceFolder}/systemcore",
         "env": {
-          "JAVA_HOME": "${workspaceFolder}/systemcore/.gradle/jdk25"
+          "JAVA_HOME": "${userHome}/wpilib/2027/jdk/25"
         }
       },
       "problemMatcher": []

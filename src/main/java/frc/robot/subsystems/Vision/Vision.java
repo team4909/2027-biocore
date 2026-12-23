@@ -255,12 +255,12 @@ public class Vision extends SubsystemBase {
     NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cams_with_target").setDoubleArray(temp);
 
     if (camerasWithTarget.contains(0)) {
-      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam0_tx").setDouble(getTargetX(0).getDegrees()); 
+      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam0_tx").setDouble(getTargetX(0).getDegrees());
     } else {
       NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam0_tx").setDouble(0);
     }
     if (camerasWithTarget.contains(1)) {
-      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam1_tx").setDouble(getTargetX(1).getDegrees()); 
+      NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam1_tx").setDouble(getTargetX(1).getDegrees());
     } else {
       NetworkTableInstance.getDefault().getTable("SmartDashboard").getEntry("Vision/Aiming/cam1_tx").setDouble(0);
     }
