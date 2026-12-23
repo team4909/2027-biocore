@@ -125,7 +125,7 @@ public class Vision extends SubsystemBase {
 
     // boolean hasTarget = cameraIndex != -1;
 
-    // SmartDashboard.putBoolean(
+    // Telemetry.log(
     //     "Vision/Aiming/HasTarget",
     //     hasTarget
     // );
