@@ -1,6 +1,6 @@
 {
-    "enableCppIntellisense": false,
-    "currentLanguage": "java",
-    "projectYear": "2027",
-    "teamNumber": 4909
+  "enableCppIntellisense": false,
+  "currentLanguage": "java",
+  "teamNumber": 4909,
+  "projectVersion": "2027.1-1"
 }
