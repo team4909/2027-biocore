@@ -10,6 +10,7 @@ java {
 }
 
 def ROBOT_MAIN_CLASS = "frc.robot.Main"
+def SYSTEMCORE_HOST = providers.gradleProperty('systemcoreHost').getOrElse('10.49.9.200')
 
 // Define my targets (Systemcore) and artifacts (deployable files)
 // This is added by GradleRIO's backing project DeployUtils.
@@ -24,7 +25,8 @@ deploy {
             // Use the default systemcore host name. This must be called after setting team
             // as happens on the line above
             useDefaultSystemcoreHostName()
-            useCustomSystemcoreHostName("10.49.9.200")
+            // Red is the default target. Override with -PsystemcoreHost=<address> for blue.
+            useCustomSystemcoreHostName(SYSTEMCORE_HOST)
             debug = project.wpilib.getDebugOrDefault(false)
 
             artifacts {
