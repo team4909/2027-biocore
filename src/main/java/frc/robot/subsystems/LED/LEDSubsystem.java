@@ -8,7 +8,6 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.ctre.phoenix6.signals.RGBWColor;
 import edu.wpi.first.math.MathUtil;
-import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Vision.Vision;
 
 public class LEDSubsystem extends SubsystemBase {
@@ -17,16 +16,19 @@ public class LEDSubsystem extends SubsystemBase {
     private static final boolean IS_RED = "030a827b".equalsIgnoreCase(SERIAL);
     private static final int CANDLE_ID = "032243c9".equalsIgnoreCase(SERIAL) ? 0 : 15;
     private static final int[] STRIP_LENGTHS = {IS_RED ? 19 : 45, 19, 19, 19};
+    private static final int LEFT_CAMERA = 0; // frontleftcam
+    private static final int RIGHT_CAMERA = 1; // frontrightcam
+    // Assume the first two strips are on the left and the remaining strips are on the right.
+    private static final int LEFT_STRIP_COUNT = 2;
+    private static final int LEFT_LED_COUNT = java.util.Arrays.stream(STRIP_LENGTHS, 0, LEFT_STRIP_COUNT).sum();
     private static final int LED_COUNT = java.util.Arrays.stream(STRIP_LENGTHS).sum();
 
     private final CANdle candle;
-    private final CommandSwerveDrivetrain drivetrain;
     private final Vision vision;
     private boolean connected;
     private double nextCheck;
 
-    public LEDSubsystem(CommandSwerveDrivetrain drivetrain, Vision vision) {
-        this.drivetrain = drivetrain;
+    public LEDSubsystem(Vision vision) {
         this.vision = vision;
         candle = new CANdle(CANDLE_ID);
 
@@ -67,7 +69,7 @@ public class LEDSubsystem extends SubsystemBase {
         if (DriverStation.isDisabled()) {
             showBatteryLevel();
         } else {
-            showSpeedAndVision();
+            showCameraStatus();
         }
     }
 
@@ -82,18 +84,16 @@ public class LEDSubsystem extends SubsystemBase {
         }
     }
 
-    private void showSpeedAndVision() {
-        int half = LED_COUNT / 2;
-        var speeds = drivetrain.getState().Speeds;
-        double speed = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
-        int green = (int) Math.round(MathUtil.interpolate(50, 255, speed / 5.0));
-        setColor(FIRST_LED, half, 0, green, 0);
+    private void showCameraStatus() {
+        setCameraColor(FIRST_LED, LEFT_LED_COUNT, vision.hasTarget(LEFT_CAMERA));
+        setCameraColor(FIRST_LED + LEFT_LED_COUNT, LED_COUNT - LEFT_LED_COUNT, vision.hasTarget(RIGHT_CAMERA));
+    }
 
-        int start = FIRST_LED + half;
-        switch (vision.getVisibleTagCount()) {
-            case 0 -> setColor(start, LED_COUNT - half, 255, 0, 0);
-            case 1 -> setColor(start, LED_COUNT - half, 128, 0, 128);
-            default -> setColor(start, LED_COUNT - half, 0, 0, 255);
+    private void setCameraColor(int start, int count, boolean hasTarget) {
+        if (hasTarget) {
+            setColor(start, count, 0, 255, 0);
+        } else {
+            setColor(start, count, 255, 0, 0);
         }
     }
 }
