@@ -51,7 +51,7 @@ public class Robot extends TimedRobot {
             if (module.getEncoder().isConnected()) encoders++;
         }
         String status = "Drive connections: motors=" + motors + "/8 encoders=" + encoders
-                + "/4 Pigeon=" + drive.getPigeon2().isConnected()
+                + "/4 Pigeon=" + drive.getPigeon().isConnected()
                 + " odometry=" + drive.isOdometryValid();
         if (!status.equals(lastDriveStatus)) {
             System.out.println(status);
